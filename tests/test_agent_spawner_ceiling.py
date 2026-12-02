@@ -28,8 +28,9 @@ def _spawn(monkeypatch, parent_context, requested):
 
     def fake_create_agent_config(**kwargs):
         captured.update(kwargs)
-        state = SimpleNamespace(agent_id="child-1", sandbox_info={})
-        return ({"node_data": {}, "agent_config": {}, "job_config": {}}, state)
+        state = SimpleNamespace(agent_id="child-1", sandbox_info={}, task="")
+        state.model_dump = lambda mode: {"task": state.task}
+        return ({"node_data": {}, "agent_config": {"state": {}}, "job_config": {}}, state)
 
     monkeypatch.setattr(agent_service, "create_agent_config",
                         fake_create_agent_config)

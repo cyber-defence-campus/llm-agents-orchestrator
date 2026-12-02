@@ -168,7 +168,7 @@ async def spawn_agent(
 
         config_result, agent_state = agent_service.create_agent_config(
             name=name,
-            task=child_task,
+            task=task,
             job_id=job_id,
             parent_id=parent_state.agent_id,
             prompt_modules=requested_prompts,
@@ -178,7 +178,12 @@ async def spawn_agent(
             reasoning_effort=effective_reasoning_effort,
         )
 
+        # Keep the persisted brief free of inherited hierarchy. Only the
+        # execution state carries the enriched task; otherwise every generation
+        # serializes all previous generations into the next one again.
+        agent_state.task = child_task
         agent_state.sandbox_info = sandbox_info
+        config_result["agent_config"]["state"] = agent_state.model_dump(mode="json")
 
         agent_service.register_agent_in_graph(
             agent_state,

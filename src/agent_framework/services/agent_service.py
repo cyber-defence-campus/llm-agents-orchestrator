@@ -80,9 +80,9 @@ def get_agent_hierarchy(job_id: str | None = None) -> list[dict[str, Any]]:
             parent_id = edge.get("from")
             child_id = edge.get("to")
             if parent_id and child_id:
-                if parent_id not in children_map:
-                    children_map[parent_id] = []
-                children_map[parent_id].append(child_id)
+                children = children_map.setdefault(parent_id, [])
+                if child_id not in children:
+                    children.append(child_id)
                 child_ids.add(child_id)
 
     def build_tree(agent_id: str, depth: int = 0) -> dict[str, Any] | None:
