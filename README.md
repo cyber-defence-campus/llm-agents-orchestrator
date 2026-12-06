@@ -5,7 +5,15 @@ events in Redis and can delegate tool execution to the separate sandbox runtime.
 The service entry point is [main.py](main.py) and the shared Python library is
 [agent_framework](src/agent_framework/).
 
-## Local development
+## Start here
+
+| Topic | Guide |
+| --- | --- |
+| Service API | [FastAPI entry point](main.py) |
+| Runtime configuration | [Environment example](.env.example) |
+| Tool selection and metadata | [Tool registry guide](src/agent_framework/tools/README.md) |
+
+## Setup
 
 The Docker stack requires Docker Compose. Local Python development requires
 Python 3.11 or newer and Poetry. Use [.env.example](.env.example) for the
@@ -30,17 +38,19 @@ The optional `make run-with-sandbox` profile builds from the sibling
 `make stop` removes the Compose stack and its named volumes, including the
 local Redis data volume.
 
-## API and checks
+## Verification
+
+Use `make test` for the parallel Python suite or `make test-serial` for a
+sequential run. The [Makefile](Makefile) defines the sibling source paths used
+by integration tests.
+
+## API
 
 [main.py](main.py) defines the agent lifecycle, status, messages and service
 health API. The standalone agent request uses `POST /agents/simple` with a
 `name` and a `task`. Platform clients use `POST /agents` with an
 `agent_config` and `job_config`. The optional [terminal client](cli.py) reads
 and manages agents through the same API.
-
-Use `make test` for the parallel Python suite or `make test-serial` for a
-sequential run. The [Makefile](Makefile) defines the sibling source paths used
-by integration tests.
 
 ## Extension points
 
